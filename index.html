@@ -3,876 +3,829 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Út–idő grafikon értelmezése - Fizika 7. osztály</title>
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <title>Kinematika Szimulátor - Kompakt nézet</title>
     <style>
         :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
             --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
+            --secondary: #01547e;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .container {
-            background-color: var(--card);
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            max-width: 850px;
-            width: 100%;
-            padding: 30px;
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
-        h1 {
-            text-align: center;
-            color: var(--primary);
-            margin-top: 0;
-            font-size: 1.8rem;
+        html, body {
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
         }
 
-        .header-bar {
+        .app-shell {
+            max-width: 1280px;
+            height: 100vh;
+            margin: 0 auto;
+            padding: 12px 16px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #e2e8f0;
-            padding: 12px 20px;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Kétsoros felső sáv a szimulátor stílusában */
+        .custom-top-bar {
+            background: var(--card-bg);
+            padding: 12px 16px;
             border-radius: 10px;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .badge {
-            background: var(--primary);
-            color: white;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.95rem;
-        }
-
-        .screen {
-            display: none;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        .input-group {
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
             display: flex;
             flex-direction: column;
             gap: 12px;
-            max-width: 400px;
-            margin: 30px auto;
+            flex-shrink: 0;
         }
 
-        input[type="text"], input[type="number"] {
-            padding: 12px 15px;
-            font-size: 1.1rem;
-            border: 2px solid #cbd5e1;
-            border-radius: 8px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        input:focus {
-            border-color: var(--primary);
-        }
-
-        button {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        button:disabled {
-            background-color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .canvas-wrapper {
+        /* 1. sor: Balra a főcím, jobbra az iskola neve */
+        .top-row {
             display: flex;
-            justify-content: center;
-            margin: 20px 0;
-            background: #fafafa;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 10px;
-        }
-
-        canvas {
-            max-width: 100%;
-            height: auto;
-        }
-
-        .interaction-box {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .inline-form {
-            display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            margin-top: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+			
+        }
+
+        .top-row h1 {
+            font-size: 1.5 rem;			
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .top-row h2 {
+            font-size: 3 rem;
+			font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* 2. sor: Balra a gombok + jelvény, jobbra a csúszkák */
+        .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .left-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge {
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sliders-area {
+            display: flex;
+            align-items: center;
+            gap: 18px;
             flex-wrap: wrap;
         }
 
-        .feedback {
-            margin-top: 15px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            min-height: 28px;
-        }
-
-        .feedback.success { color: var(--success); }
-        .feedback.error { color: var(--danger); }
-
-        .legend {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            font-size: 0.9rem;
-            margin-top: 5px;
-        }
-
-        .legend-item {
+        .slider-item {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
         }
 
-        .color-box {
-            width: 16px;
-            height: 4px;
-            border-radius: 2px;
+        .slider-item span.val {
+            color: var(--primary);
+            min-width: 58px;
+            font-variant-numeric: tabular-nums;
         }
 
-        .summary-card {
-            text-align: center;
-            padding: 20px;
+        input[type="range"] {
+            width: 110px;
+            cursor: pointer;
+            accent-color: var(--primary);
         }
 
-        .score-circle {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            background: var(--primary);
-            color: white;
+        .buttons-area {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.97); }
+        button:disabled { opacity: 0.75; cursor: not-allowed; }
+
+        .btn-start { background: var(--success); color: white; }
+        .btn-pause { background: var(--secondary); color: white; }
+        .btn-reset { background: var(--danger); color: white; }
+
+        /* Középső sáv: Pálya + Élő mutatók egy kártyában */
+        .track-card {
+            background: var(--card-bg);
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            flex-shrink: 0;
+        }
+
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .track-header strong {
+            color: var(--text-main);
+        }
+
+        .live-metrics {
+            display: flex;
+            gap: 16px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .live-metrics span b {
+            color: var(--text-main);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Alsó munkaterület: Balra táblázat, jobbra füles grafikon */
+        .bottom-workspace {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: 12px;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            padding: 12px 16px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin: 20px auto;
-            font-size: 2.2rem;
-            font-weight: bold;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+            min-height: 0;
         }
 
-        .score-circle span {
-            font-size: 1rem;
-            font-weight: normal;
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        .panel-header h2 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* Fülek (Tab) a grafikon váltáshoz */
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 7px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+
+        .table-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            align-items: stretch;
+        }
+
+        table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th, td {
+            padding: 5px 8px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--text-muted);
+            position: sticky;
+            top: 0;
+        }
+
+        .highlight-cell {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .canvas-box {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .canvas-box canvas {
+            height: 100%;
+        }
+
+        @media (max-width: 850px) {
+            .app-shell {
+                height: auto;
+                min-height: 100vh;
+            }
+            .bottom-workspace {
+                grid-template-columns: 1fr;
+            }
+            .canvas-box {
+                height: 230px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Út–idő grafikon értelmezése</h1>
-
-    <!-- 1. KEZDŐKÉPERNYŐ: NÉVBEKÉRÉS -->
-    <div id="start-screen" class="screen active">
-        <p style="text-align: center; font-size: 1.1rem; line-height: 1.6;">
-            Szia! Ebben a feladatban 3 különböző út–idő grafikont kell elemezned.<br>
-            Figyeld meg alaposan a grafikonokat, és válaszolj a kérdésekre!<br>
-            Minden helyes válasz <strong>2 pontot</strong> ér, így összesen <strong>18 pontot</strong> szerezhetsz!
-        </p>
-        <div class="input-group">
-            <label for="student-name" style="font-weight: bold;">Add meg a teljes neved:</label>
-            <input type="text" id="student-name" placeholder="Pl.: Nagy Anna" autocomplete="off">
-            <div id="name-error" class="feedback error" style="margin-top: 0; font-size: 0.95rem;"></div>
-            <button onclick="startGame()">Feladat indítása</button>
-        </div>
-    </div>
-
-    <!-- 2. JÁTÉKKÉPERNYŐ -->
-    <div id="game-screen" class="screen">
-        <div class="header-bar">
-            <div>Tanuló: <span id="display-name"></span></div>
-            <div class="badge" id="stage-badge">1. pálya / 3</div>
-            <div>Pontszám: <span id="display-score">0</span> / 18</div>
+<div class="app-shell">
+    <!-- 1. Felső irányítópult -->
+    <header class="custom-top-bar">
+        <!-- 1. sor: Címek -->
+        <div class="top-row">
+            <h1><p style="color:blue">Mozgás szimulátor</p></h1>
+            <h1><p style="color:blue">Zsirai Általános Iskola</p></h1>
         </div>
 
-        <div class="canvas-wrapper">
-            <canvas id="graphCanvas" width="720" height="460"></canvas>
-        </div>
-
-        <div class="legend">
-            <div class="legend-item"><div class="color-box" style="background: #2563eb;"></div> Keresett mozgás grafikonja</div>
-            <div class="legend-item"><div class="color-box" style="background: #f97316;"></div> A te tipped grafikonja</div>
-        </div>
-
-        <!-- SEBESSÉG LEOLVASÁSA -->
-        <div id="speed-box" class="interaction-box">
-            <div id="stage-instruction" style="font-size: 1.15rem; font-weight: bold;">
-                Mekkora sebesség tartozik a kék grafikonhoz?
+        <!-- 2. sor: Vezérlők és kijelző -->
+        <div class="bottom-row">
+            <div class="left-controls">
+                <div class="buttons-area">
+                    <button class="btn-start" id="startBtn">Indítás</button>
+                    <button class="btn-pause" id="pauseBtn" disabled>Pillanatállj</button>
+                    <button class="btn-reset" id="resetBtn">Újra</button>
+                </div>
+                <span class="badge" id="motionBadge">Egyenletes mozgás (a = 0)</span>
             </div>
-            <div class="inline-form">
-                <label for="speed-input">Sebesség (v) = </label>
-                <input type="number" id="speed-input" step="any" placeholder="?" style="width: 100px; text-align: center;">
-                <span><strong>m/s</strong></span>
-                <button id="check-speed-btn" onclick="checkSpeed()">Ellenőrzés</button>
+
+            <div class="sliders-area">
+                <div class="slider-item">
+                    <label for="v0Slider">Sebesség (v₀):</label>
+                    <input type="range" id="v0Slider" min="0" max="10" step="0.5" value="2.0">
+                    <span class="val" id="v0Val">2.0 m/s</span>
+                </div>
+                <div class="slider-item">
+                    <label for="aSlider">Gyorsulás (a):</label>
+                    <input type="range" id="aSlider" min="0" max="5" step="0.2" value="0.0">
+                    <span class="val" id="aVal">0.0 m/s²</span>
+                </div>
             </div>
-            <div id="speed-feedback" class="feedback"></div>
-            <button id="next-step-btn" style="display: none; margin: 10px auto 0;" onclick="proceedAfterSpeed()">Tovább</button>
+        </div>
+    </header>
+
+    <!-- 2. Pálya és élő értékek -->
+    <section class="track-card">
+        <div class="track-header">
+            <strong>Pálya (beosztások 10 m-enként)</strong>
+            <div class="live-metrics">
+                <span>Idő (t): <b id="liveT">0.00</b> s</span>
+                <span>Út (s): <b id="liveS">0.00</b> m</span>
+                <span>Sebesség (v): <b id="liveV">2.00</b> m/s</span>
+            </div>
+        </div>
+        <canvas id="trackCanvas" height="82"></canvas>
+    </section>
+
+    <!-- 3. Alsó kétoszlopos munkaterület: Táblázat + Grafikon -->
+    <main class="bottom-workspace">
+        <!-- Bal oldal: Mérési táblázat -->
+		<div class="panel">
+            <div class="panel-header">
+                <h2>Mérési táblázat (beosztásoknál)</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Út (s)</th>
+                            <th>Idő (t)</th>
+                            <th>Hányados (s / t)</th>
+                            <th id="colVHeader" style="display: none;">Sebesség (v)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody"></tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- SZÖVEGES KÉRDÉSEK A GRAFIKONHOZ -->
-        <div id="question-box" class="interaction-box" style="display: none;">
-            <div id="question-counter" style="color: #64748b; font-size: 0.95rem; margin-bottom: 5px;"></div>
-            <div id="question-text" style="font-size: 1.15rem; font-weight: bold;"></div>
-            <div class="inline-form">
-                <input type="number" id="question-input" step="any" placeholder="Válasz" style="width: 120px; text-align: center;">
-                <span id="question-unit" style="font-weight: bold;"></span>
-                <button id="check-question-btn" onclick="checkQuestion()">Válasz beküldése</button>
+        <!-- Jobb oldal: Füles grafikon nézet -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 id="graphTitle">Út – Idő grafikon: s(t)</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" id="tabSt">Út–Idő s(t)</button>
+                    <button class="tab-btn" id="tabVt">Sebesség–Idő v(t)</button>
+                </div>
             </div>
-            <div id="question-feedback" class="feedback"></div>
-            <button id="next-question-btn" style="display: none; margin: 10px auto 0;" onclick="nextQuestion()">Következő kérdés</button>
-        </div>
-    </div>
-
-    <!-- 3. EREDMÉNYKÉPERNYŐ -->
-    <div id="end-screen" class="screen">
-        <div class="summary-card">
-            <h2>Gratulálok, <span id="final-name"></span>!</h2>
-            <p style="font-size: 1.1rem;">Sikeresen teljesítetted mindhárom pályát!</p>
-            <div class="score-circle">
-                <div id="final-score">0</div>
-                <span>/ 18 pont</span>
+            <div class="canvas-box">
+                <canvas id="mainGraphCanvas"></canvas>
             </div>
-            <p id="db-status" style="font-weight: bold; color: #2563eb;">Eredmény mentése az adatbázisba...</p>
-            <button onclick="location.reload()" style="margin-top: 15px;">Újra játszom</button>
         </div>
-    </div>
+    </main>
 </div>
-
 <script>
-    // Firebase inicializálása
-    const firebaseConfig = {
-        apiKey: "AIzaSyC4ypKsFziwbyOQ87Sb-1PrrIZcvLf1_xQ",
-        authDomain: "https://firebaseapp.com",
-        databaseURL: "https://fizikadomino-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "fizikadomino",
-        storageBucket: "fizikadomino.firebasestorage.app",
-        messagingSenderId: "272119065201",
-        appId: "1:272119065201:web:c6bdc223fd9a61394f49d0",
-        measurementId: "G-6PNNLQV1GH"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const adatbazis = firebase.database();
-
-    // Játék állapotváltozók
-    let studentName = "";
-    let score = 0;
-    let currentStage = 1; // 1: pozitív, 2: nulla, 3: negatív
-    let targetSpeed = 0;
-    let startPos = 0;
-    let lastSpeed = null;
-
-    // ÁLLANDÓ TENGELYBEOSZTÁSOK MINDEN PÁLYÁN ÉS FELADATNÁL
-    const maxTime = 6;   // X tengely: 0-tól 6 s-ig (1 s lépésközzel)
-    const maxPos = 24;   // Y tengely: 0-tól 24 m-ig
-    const yStep = 2;     // Y tengely rácsbeosztása: 2 m (feliratok 4 m-enként)
-
-    let isSpeedCorrect = false;
-    let currentQuestions = [];
-    let currentQuestionIndex = 0;
-    let animationFrameId = null;
-
-    const canvas = document.getElementById("graphCanvas");
-    const ctx = canvas.getContext("2d");
-
-    // Koordináta-rendszer margók
-    const padLeft = 70;
-    const padRight = 40;
-    const padTop = 35;
-    const padBottom = 55;
-    const plotWidth = canvas.width - padLeft - padRight;
-    const plotHeight = canvas.height - padTop - padBottom;
-
-    // 1. Játék indítása névellenőrzéssel
-    function startGame() {
-        const nameInput = document.getElementById("student-name").value.trim();
-        const errorDiv = document.getElementById("name-error");
-
-        if (nameInput === "") {
-            errorDiv.textContent = "Kérlek, írd be a neved a kezdéshez!";
-            return;
-        }
-
-        errorDiv.textContent = "";
-        studentName = nameInput;
-        document.getElementById("display-name").textContent = studentName;
-
-        document.getElementById("start-screen").classList.remove("active");
-        document.getElementById("game-screen").classList.add("active");
-
-        setupStage(1);
-    }
-
-    // 2. Pálya generálása (állandó tengelybeosztás mellett eltérő meredekségekkel)
-    function setupStage(stage) {
-        currentStage = stage;
-        isSpeedCorrect = false;
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
-
-        document.getElementById("stage-badge").textContent = `${stage}. pálya / 3`;
-        document.getElementById("speed-box").style.display = "block";
-        document.getElementById("question-box").style.display = "none";
-        document.getElementById("speed-input").value = "";
-        document.getElementById("speed-input").disabled = false;
-        document.getElementById("check-speed-btn").disabled = false;
-        document.getElementById("speed-feedback").textContent = "";
-        document.getElementById("next-step-btn").style.display = "none";
-
-        if (stage === 1) {
-            // 1. pálya: Pozitív sebesség (1, 2, 3 vagy 4 m/s)
-            let speeds = [1, 2, 3, 4];
-            if (lastSpeed !== null) {
-                speeds = speeds.filter(s => s !== lastSpeed);
-            }
-            targetSpeed = speeds[Math.floor(Math.random() * speeds.length)];
-            lastSpeed = targetSpeed;
-            startPos = 0;
-            document.getElementById("stage-instruction").textContent = "1. Pálya: Mekkora sebességgel halad a test a grafikon alapján?";
-        } else if (stage === 2) {
-            // 2. pálya: Nulla sebesség (vízszintes egyenes)
-            targetSpeed = 0;
-            let positions = [8, 12, 16, 20];
-            if (lastSpeed !== null) {
-                positions = positions.filter(p => p !== startPos);
-            }
-            startPos = positions[Math.floor(Math.random() * positions.length)];
-            lastSpeed = 0;
-            document.getElementById("stage-instruction").textContent = "2. Pálya: Mekkora sebességet, ábrázol a grafikon?";
-        } else if (stage === 3) {
-            // 3. pálya: Negatív sebesség (-1, -2, -3 vagy -4 m/s)
-            let speeds = [-1, -2, -3, -4];
-            if (lastSpeed !== null) {
-                speeds = speeds.filter(s => s !== lastSpeed);
-            }
-            targetSpeed = speeds[Math.floor(Math.random() * speeds.length)];
-            lastSpeed = targetSpeed;
-            startPos = 24;
-            document.getElementById("stage-instruction").textContent = "3. Pálya: A test visszafelé halad a kezdőpont felé. Mekkora a sebessége?";
-        }
-
-        drawBaseGrid();
-        drawLine(startPos, targetSpeed, "#2563eb", 4);
-    }
-
-    // Segédfüggvények a vászon koordinátákhoz
-    function getX(t) {
-        return padLeft + (t / maxTime) * plotWidth;
-    }
-
-    function getY(s) {
-        return padTop + plotHeight - (s / maxPos) * plotHeight;
-    }
-
-    // Alap koordináta-rendszer kirajzolása (rögzített 0-6 s és 0-24 m skálával)
-    function drawBaseGrid() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        ctx.font = "14px Segoe UI, sans-serif";
-        ctx.fillStyle = "#475569";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-
-        // Függőleges rács (idő: 0-tól 6-ig)
-        for (let t = 0; t <= maxTime; t++) {
-            const x = getX(t);
-            ctx.strokeStyle = "#cbd5e1";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(x, padTop);
-            ctx.lineTo(x, padTop + plotHeight);
-            ctx.stroke();
-            ctx.fillText(t, x, padTop + plotHeight + 8);
-        }
-
-        // Vízszintes rács (út: 0-tól 24-ig, 2 méterenként vonal, 4 méterenként szám)
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        for (let s = 0; s <= maxPos; s += yStep) {
-            const y = getY(s);
-            ctx.strokeStyle = (s % 4 === 0) ? "#cbd5e1" : "#e2e8f0";
-            ctx.lineWidth = (s % 4 === 0) ? 1.2 : 0.8;
-            ctx.beginPath();
-            ctx.moveTo(padLeft, y);
-            ctx.lineTo(padLeft + plotWidth, y);
-            ctx.stroke();
-
-            if (s % 4 === 0) {
-                ctx.fillText(s, padLeft - 10, y);
-            }
-        }
-
-        // Főtengelyek
-        ctx.strokeStyle = "#334155";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        // Y tengely
-        ctx.moveTo(padLeft, padTop - 10);
-        ctx.lineTo(padLeft, padTop + plotHeight);
-        // X tengely
-        ctx.lineTo(padLeft + plotWidth + 15, padTop + plotHeight);
-        ctx.stroke();
-
-        // Nyilak a tengelyek végére
-        ctx.fillStyle = "#334155";
-        // Y nyíl
-        ctx.beginPath();
-        ctx.moveTo(padLeft, padTop - 15);
-        ctx.lineTo(padLeft - 5, padTop - 5);
-        ctx.lineTo(padLeft + 5, padTop - 5);
-        ctx.fill();
-        // X nyíl
-        ctx.beginPath();
-        ctx.moveTo(padLeft + plotWidth + 20, padTop + plotHeight);
-        ctx.lineTo(padLeft + plotWidth + 10, padTop + plotHeight - 5);
-        ctx.lineTo(padLeft + plotWidth + 10, padTop + plotHeight + 5);
-        ctx.fill();
-
-        // Tengelyfeliratok
-        ctx.font = "bold 15px Segoe UI, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("Idő (t) [s]", padLeft + plotWidth / 2, canvas.height - 18);
-
-        ctx.save();
-        ctx.translate(22, padTop + plotHeight / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillText("Út / Helyzet (s) [m]", 0, 0);
-        ctx.restore();
-    }
-
-    // Statikus egyenes rajzolása pontokkal
-    function drawLine(s0, v, color, width) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(getX(0), getY(s0));
-        const endS = s0 + v * maxTime;
-        ctx.lineTo(getX(maxTime), getY(endS));
-        ctx.stroke();
-
-        // Pontok kirajzolása minden másodpercnél
-        ctx.fillStyle = color;
-        for (let t = 0; t <= maxTime; t++) {
-            const s = s0 + v * t;
-            if (s >= 0 && s <= maxPos) {
-                ctx.beginPath();
-                ctx.arc(getX(t), getY(s), 5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-    }
-
-    // 3. Sebesség tipp ellenőrzése és látványos pontról-pontra rajzolás
-    function checkSpeed() {
-        const inputVal = document.getElementById("speed-input").value;
-        const feedback = document.getElementById("speed-feedback");
-
-        if (inputVal === "" || isNaN(inputVal)) {
-            feedback.className = "feedback error";
-            feedback.textContent = "Kérlek, írj be egy számot!";
-            return;
-        }
-
-        const guessedSpeed = Number(inputVal);
-        document.getElementById("speed-input").disabled = true;
-        document.getElementById("check-speed-btn").disabled = true;
-
-        animateUserGuess(guessedSpeed);
-    }
-
-    // Pontról pontra animáció (levágva a grafikon keretén belülre)
-    function animateUserGuess(guessedSpeed) {
-        let progress = 0;
-        const speedStep = 0.08;
-
-        let maxDrawT = maxTime;
-        if (guessedSpeed > 0) {
-            maxDrawT = Math.min(maxTime, (maxPos - startPos) / guessedSpeed);
-        } else if (guessedSpeed < 0) {
-            maxDrawT = Math.min(maxTime, (0 - startPos) / guessedSpeed);
-        }
-
-        function step() {
-            progress += speedStep;
-            if (progress > maxDrawT) progress = maxDrawT;
-
-            drawBaseGrid();
-            // Eredeti kék vonal
-            drawLine(startPos, targetSpeed, "#2563eb", 4);
-
-            // A diák narancssárga vonala pontról pontra
-            ctx.strokeStyle = "#f97316";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(getX(0), getY(startPos));
-            const currentS = startPos + guessedSpeed * progress;
-            ctx.lineTo(getX(progress), getY(currentS));
-            ctx.stroke();
-
-            // Eddig elért egész másodperc pontok megrajzolása
-            ctx.fillStyle = "#f97316";
-            for (let t = 0; t <= Math.floor(progress + 0.001); t++) {
-                const s = startPos + guessedSpeed * t;
-                if (s >= 0 && s <= maxPos) {
-                    ctx.beginPath();
-                    ctx.arc(getX(t), getY(s), 6, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            if (progress < maxDrawT) {
-                animationFrameId = requestAnimationFrame(step);
-            } else {
-                // Animáció vége -> Kivetítés a legjobban leolvasható EGÉSZ értékpárra
-                projectIntegerPoint(guessedSpeed);
-                evaluateSpeed(guessedSpeed);
-            }
-        }
-
-        animationFrameId = requestAnimationFrame(step);
-    }
-
-    // Megkeresi azt az egész (t, s) értékpárt a grafikonon, ahol mindkét érték egész szám
-    // és egyértelműen leolvasható a tengelyek beosztásáról (preferálva a feliratozott 4-es osztású rácspontokat)
-    function findBestIntegerPair(guessedSpeed) {
-        let bestWithLabel = null;
-        let bestGridLine = null;
-        let bestAnyInteger = null;
-
-        for (let t = 1; t <= maxTime; t++) {
-            const s = startPos + guessedSpeed * t;
-            // Ellenőrizzük, hogy s a grafikonon belül van-e és egész szám-e (lebegőpontos pontatlanság kiszűrésével)
-            const roundedS = Math.round(s);
-            if (s >= 0 && s <= maxPos && Math.abs(s - roundedS) < 1e-6) {
-                // 1. Legjobb eset: mind t, mind s egész, ÉS s feliratozott rácsvonalon van (4-gyel osztható, pl. 4, 8, 12, 16, 20, 24)
-                if (roundedS % 4 === 0 && bestWithLabel === null) {
-                    bestWithLabel = { t: t, s: roundedS };
-                }
-                // 2. Második legjobb eset: s rácsvonalra esik (páros szám, 2-vel osztható)
-                if (roundedS % 2 === 0 && bestGridLine === null) {
-                    bestGridLine = { t: t, s: roundedS };
-                }
-                // 3. Harmadik eset: bármilyen egész számú értékpár (pl. 1 m/s-nál t=1 s, s=1 m)
-                if (bestAnyInteger === null) {
-                    bestAnyInteger = { t: t, s: roundedS };
-                }
-            }
-        }
-
-        // Ha a tipp 1 másodperc alatt is túllépne a 24 méteren (pl. v = 30 m/s), a tengely szélénél mutatjuk
-        if (!bestWithLabel && !bestGridLine && !bestAnyInteger) {
-            return { t: 1, s: startPos + guessedSpeed, outOfBounds: true };
-        }
-
-        return bestWithLabel || bestGridLine || bestAnyInteger;
-    }
-
-    // Kivetítés a kiválasztott egész (t, s) értékpárra
-    function projectIntegerPoint(guessedSpeed) {
-        const pair = findBestIntegerPair(guessedSpeed);
-        const tProj = pair.t;
-        const sProj = pair.s;
-
-        const xProj = getX(tProj);
-        const y0 = getY(startPos);
-        const clampedS = Math.max(0, Math.min(maxPos, sProj));
-        const yProj = getY(clampedS);
-
-        ctx.save();
-        ctx.setLineDash([6, 6]);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#dc2626";
-
-        // Függőleges vetítés a kiválasztott t időpontnál az X tengelytől a pontig
-        ctx.beginPath();
-        ctx.moveTo(xProj, getY(0));
-        ctx.lineTo(xProj, yProj);
-        ctx.stroke();
-
-        // Vízszintes vetítés a ponttól az Y tengelyig
-        ctx.beginPath();
-        ctx.moveTo(xProj, yProj);
-        ctx.lineTo(padLeft, yProj);
-        ctx.stroke();
-
-        // Ha nem 0-ról indul (2. vagy 3. pálya), a kiindulási szintet is szaggatottan jelöljük
-        if (startPos > 0 && startPos !== clampedS) {
-            ctx.strokeStyle = "#64748b";
-            ctx.beginPath();
-            ctx.moveTo(padLeft, y0);
-            ctx.lineTo(xProj, y0);
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        // Kiemelt piros pont a leolvasott értékpárnál
-        if (!pair.outOfBounds) {
-            ctx.fillStyle = "#dc2626";
-            ctx.beginPath();
-            ctx.arc(xProj, yProj, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        }
-
-        // Számszerű kiírás a grafikonra az értékpár és a megtett út alapján
-        ctx.font = "bold 14px Segoe UI, sans-serif";
-        const deltaS = Math.round((sProj - startPos) * 100) / 100;
-        const sign = deltaS > 0 ? "+" : "";
-        const text = `t = ${tProj} s → s = ${sProj} m (változás: ${sign}${deltaS} m)`;
-        const textWidth = ctx.measureText(text).width;
-
-        // Pozicionálás úgy, hogy ne lógjon ki a vászon jobb szélén
-        let labelX = xProj + 12;
-        if (labelX + textWidth + 10 > canvas.width - 10) {
-            labelX = xProj - textWidth - 18;
-        }
-        if (labelX < padLeft + 8) {
-            labelX = padLeft + 8;
-        }
-
-        let labelY = (y0 + yProj) / 2;
-        if (Math.abs(y0 - yProj) < 28) {
-            labelY = yProj > padTop + 45 ? yProj - 26 : yProj + 26;
-        }
-
-        // Háttérdoboz a feliratnak
-
-    }
-
-    // Tipp kiértékelése
-    function evaluateSpeed(guessedSpeed) {
-        const feedback = document.getElementById("speed-feedback");
-        const nextBtn = document.getElementById("next-step-btn");
-        const pair = findBestIntegerPair(guessedSpeed);
-        const deltaS = Math.round((pair.s - startPos) * 100) / 100;
-
-        if (guessedSpeed === targetSpeed) {
-            isSpeedCorrect = true;
-            score += 2;
-            document.getElementById("display-score").textContent = score;
-            feedback.className = "feedback success";
-            feedback.textContent = `Helyes! +2 pont! (t = ${pair.t} s alatt a változás ${deltaS} m, így v = ${deltaS} m / ${pair.t} s = ${targetSpeed} m/s).`;
-            nextBtn.textContent = "Tovább a kérdésekhez";
-        } else {
-            isSpeedCorrect = false;
-            feedback.className = "feedback error";
-            feedback.textContent = `Nem egészen! A te tipped (${guessedSpeed} m/s) meredeksége eltér a kék grafikontól. Kapsz egy új grafikont!`;
-            nextBtn.textContent = "Új grafikon kérése";
-        }
-
-        nextBtn.style.display = "inline-block";
-    }
-
-    // Továbblépés a sebesség ellenőrzése után
-    function proceedAfterSpeed() {
-        if (isSpeedCorrect) {
-            generateQuestions();
-            document.getElementById("speed-box").style.display = "none";
-            document.getElementById("question-box").style.display = "block";
-            currentQuestionIndex = 0;
-            showQuestion();
-        } else {
-            setupStage(currentStage);
-        }
-    }
-
-    // 4. Kérdések generálása az aktuális pályához
-    function generateQuestions() {
-        currentQuestions = [];
-
-        if (currentStage === 1) {
-            const futureTime = 8 + Math.floor(Math.random() * 5); // 8-12 s (nincs a grafikonon)
-            const dist1 = targetSpeed * futureTime;
-
-            const targetTime = 7 + Math.floor(Math.random() * 6); // 7-12 s
-            const targetDist = targetSpeed * targetTime;
-
-            currentQuestions.push({
-                text: `Mennyi utat tenne meg ez a test ezzel a sebességgel ${futureTime} másodperc alatt?`,
-                answer: dist1,
-                unit: "m"
-            });
-            currentQuestions.push({
-                text: `Mennyi időre lenne szüksége a testnek ${targetDist} méter megtételéhez?`,
-                answer: targetTime,
-                unit: "s"
-            });
-
-        } else if (currentStage === 2) {
-            const futureTime = 10 + Math.floor(Math.random() * 10);
-            currentQuestions.push({
-                text: `Hány méternél fog tartózkodni a test ${futureTime} másodperc múlva, ha a sebessége nem változik?`,
-                answer: startPos,
-                unit: "m"
-            });
-            currentQuestions.push({
-                text: `Mennyi utat tett meg a test a 2. és az 5. másodperc között?`,
-                answer: 0,
-                unit: "m"
-            });
-
-        } else if (currentStage === 3) {
-            const t1 = 2 + Math.floor(Math.random() * 3); // 2, 3 vagy 4 s
-            const posAtT1 = startPos + targetSpeed * t1;
-            const tTotal = Math.abs(startPos / targetSpeed);
-
-            currentQuestions.push({
-                text: `Hány méterre van a kezdőponttól a test a ${t1}. másodperc elején?`,
-                answer: posAtT1,
-                unit: "m"
-            });
-            currentQuestions.push({
-                text: `Hány másodperc alatt ér vissza a test a 0 méteres kezdőpontra?`,
-                answer: tTotal,
-                unit: "s"
-            });
-        }
-    }
-
-    // Kérdés megjelenítése
-    function showQuestion() {
-        const q = currentQuestions[currentQuestionIndex];
-        document.getElementById("question-counter").textContent = `${currentStage}. pálya – ${currentQuestionIndex + 1}. kérdés / 2`;
-        document.getElementById("question-text").textContent = q.text;
-        document.getElementById("question-unit").textContent = q.unit;
-        document.getElementById("question-input").value = "";
-        document.getElementById("question-input").disabled = false;
-        document.getElementById("check-question-btn").disabled = false;
-        document.getElementById("question-feedback").textContent = "";
-        document.getElementById("next-question-btn").style.display = "none";
-    }
-
-    // Kérdésre adott válasz ellenőrzése
-    function checkQuestion() {
-        const inputVal = document.getElementById("question-input").value;
-        const feedback = document.getElementById("question-feedback");
-
-        if (inputVal === "" || isNaN(inputVal)) {
-            feedback.className = "feedback error";
-            feedback.textContent = "Kérlek, írj be egy számot!";
-            return;
-        }
-
-        const userAns = Number(inputVal);
-        const correctAns = currentQuestions[currentQuestionIndex].answer;
-        const unit = currentQuestions[currentQuestionIndex].unit;
-
-        document.getElementById("question-input").disabled = true;
-        document.getElementById("check-question-btn").disabled = true;
-
-        if (userAns === correctAns) {
-            score += 2;
-            document.getElementById("display-score").textContent = score;
-            feedback.className = "feedback success";
-            feedback.textContent = "Kiváló válasz! +2 pont!";
-        } else {
-            feedback.className = "feedback error";
-            feedback.textContent = `Sajnos nem talált. A helyes válasz: ${correctAns} ${unit}.`;
-        }
-
-        const nextQBtn = document.getElementById("next-question-btn");
-        if (currentQuestionIndex < currentQuestions.length - 1) {
-            nextQBtn.textContent = "Következő kérdés";
-        } else if (currentStage < 3) {
-            nextQBtn.textContent = `Tovább a ${currentStage + 1}. pályára`;
-        } else {
-            nextQBtn.textContent = "Eredmények megtekintése";
-        }
-        nextQBtn.style.display = "inline-block";
-    }
-
-    // Lépés a következő kérdésre vagy pályára
-    function nextQuestion() {
-        currentQuestionIndex++;
-        if (currentQuestionIndex < currentQuestions.length) {
-            showQuestion();
-        } else if (currentStage < 3) {
-            setupStage(currentStage + 1);
-        } else {
-            finishGame();
-        }
-    }
-
-    // 5. Játék befejezése és mentés Firebase-be
-    function finishGame() {
-        document.getElementById("game-screen").classList.remove("active");
-        document.getElementById("end-screen").classList.add("active");
-
-        document.getElementById("final-name").textContent = studentName;
-        document.getElementById("final-score").textContent = score;
-
-        const now = new Date().toLocaleString("hu-HU");
-        const statusEl = document.getElementById("db-status");
-
-        adatbazis.ref("s_tgrafikon").push({
-            name: studentName,
-            score: score,
-            time: now
-        })
-        .then(() => {
-            statusEl.style.color = "#16a34a";
-            statusEl.textContent = "✔ Az eredmény sikeresen elmentve az adatbázisba!";
-        })
-        .catch((error) => {
-            console.error("Firebase hiba:", error);
-            statusEl.style.color = "#dc2626";
-            statusEl.textContent = "⚠ Hiba történt a mentés során: " + error.message;
+    const MAX_DISTANCE = 50;
+    const MARKERS = [0, 10, 20, 30, 40, 50];
+
+    let v0 = 2.0;
+    let a = 0.0;
+    let t = 0.0;
+    let s = 0.0;
+    let v = 2.0;
+
+    let activeTab = "st"; // "st" vagy "vt"
+    let isRunning = false;
+    let isPaused = false;
+    let lastTimestamp = null;
+    let animFrameId = null;
+
+    let history = [];
+    let recordedMarkers = new Set();
+
+    const v0Slider = document.getElementById("v0Slider");
+    const aSlider = document.getElementById("aSlider");
+    const v0Val = document.getElementById("v0Val");
+    const aVal = document.getElementById("aVal");
+    const motionBadge = document.getElementById("motionBadge");
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const liveT = document.getElementById("liveT");
+    const liveS = document.getElementById("liveS");
+    const liveV = document.getElementById("liveV");
+
+    const trackCanvas = document.getElementById("trackCanvas");
+    const mainGraphCanvas = document.getElementById("mainGraphCanvas");
+    const trackCtx = trackCanvas.getContext("2d");
+    const graphCtx = mainGraphCanvas.getContext("2d");
+
+    const dataTableBody = document.getElementById("dataTableBody");
+    const colVHeader = document.getElementById("colVHeader");
+    const tabSt = document.getElementById("tabSt");
+    const tabVt = document.getElementById("tabVt");
+    const graphTitle = document.getElementById("graphTitle");
+
+    function initTable() {
+        const showV = a > 0;
+        colVHeader.style.display = showV ? "" : "none";
+        dataTableBody.innerHTML = "";
+        MARKERS.forEach(m => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td><strong>${m} m</strong></td>
+                <td id="cell-t-${m}">-</td>
+                <td id="cell-ratio-${m}">-</td>
+                <td id="cell-v-${m}" style="display: ${showV ? "" : "none"};">-</td>
+            `;
+            dataTableBody.appendChild(row);
         });
     }
+
+    function updateModeUI() {
+        if (a === 0) {
+            motionBadge.textContent = "Egyenletes mozgás (a = 0)";
+            motionBadge.style.background = "#dbeafe";
+            motionBadge.style.color = "#2563eb";
+        } else {
+            motionBadge.textContent = "Gyorsuló mozgás (a > 0)";
+            motionBadge.style.background = "#fef3c7";
+            motionBadge.style.color = "#d97706";
+        }
+        initTable();
+    }
+
+    tabSt.addEventListener("click", () => {
+        activeTab = "st";
+        tabSt.classList.add("active");
+        tabVt.classList.remove("active");
+        graphTitle.textContent = "Út – Idő grafikon: s(t)";
+        drawGraph();
+    });
+
+    tabVt.addEventListener("click", () => {
+        activeTab = "vt";
+        tabVt.classList.add("active");
+        tabSt.classList.remove("active");
+        graphTitle.textContent = "Sebesség – Idő grafikon: v(t)";
+        drawGraph();
+    });
+
+    function resizeCanvases() {
+        const trackRect = trackCanvas.getBoundingClientRect();
+        trackCanvas.width = trackRect.width;
+
+        const graphBox = mainGraphCanvas.parentElement.getBoundingClientRect();
+        mainGraphCanvas.width = graphBox.width;
+        mainGraphCanvas.height = Math.max(180, graphBox.height);
+
+        drawAll();
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    v0Slider.addEventListener("input", () => {
+        v0 = parseFloat(v0Slider.value);
+        v0Val.textContent = v0.toFixed(1) + " m/s";
+        if (!isRunning && t === 0) {
+            v = v0;
+            liveV.textContent = v.toFixed(2);
+            drawAll();
+        }
+    });
+
+    aSlider.addEventListener("input", () => {
+        a = parseFloat(aSlider.value);
+        aVal.textContent = a.toFixed(1) + " m/s²";
+        if (!isRunning && t === 0) {
+            updateModeUI();
+            drawAll();
+        }
+    });
+
+    function recordMarkerData(markerS, exactT, exactV) {
+        if (recordedMarkers.has(markerS)) return;
+        recordedMarkers.add(markerS);
+
+        const cellT = document.getElementById(`cell-t-${markerS}`);
+        const cellRatio = document.getElementById(`cell-ratio-${markerS}`);
+        const cellV = document.getElementById(`cell-v-${markerS}`);
+
+        cellT.textContent = exactT.toFixed(2) + " s";
+        cellT.className = "highlight-cell";
+
+        if (markerS === 0 && exactT === 0) {
+            cellRatio.textContent = "-";
+        } else {
+            cellRatio.textContent = (markerS / exactT).toFixed(2) + " m/s";
+            cellRatio.className = "highlight-cell";
+        }
+
+        if (cellV) {
+            cellV.textContent = exactV.toFixed(2) + " m/s";
+            cellV.className = "highlight-cell";
+        }
+    }
+
+    function computeExactTime(targetS) {
+        if (targetS === 0) return 0;
+        if (a === 0) return v0 > 0 ? targetS / v0 : 0;
+        return (-v0 + Math.sqrt(v0 * v0 + 2 * a * targetS)) / a;
+    }
+
+    startBtn.addEventListener("click", () => {
+        if (v0 === 0 && a === 0) {
+            alert("Állíts be nagyobb mint 0 sebességet vagy gyorsulást!");
+            return;
+        }
+        if (s >= MAX_DISTANCE) {
+            resetSimulation();
+        }
+        if (t === 0) {
+            recordMarkerData(0, 0, v0);
+            history.push({ t: 0, s: 0, v: v0 });
+        }
+        isRunning = true;
+        isPaused = false;
+        v0Slider.disabled = true;
+        aSlider.disabled = true;
+        startBtn.disabled = true;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = "Pillanatállj";
+        lastTimestamp = performance.now();
+        animFrameId = requestAnimationFrame(loop);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+        if (!isRunning) return;
+        isPaused = !isPaused;
+        if (isPaused) {
+            pauseBtn.textContent = "Folytatás";
+            cancelAnimationFrame(animFrameId);
+        } else {
+            pauseBtn.textContent = "Pillanatállj";
+            lastTimestamp = performance.now();
+            animFrameId = requestAnimationFrame(loop);
+        }
+    });
+
+    function resetSimulation() {
+        cancelAnimationFrame(animFrameId);
+        isRunning = false;
+        isPaused = false;
+        t = 0.0;
+        s = 0.0;
+        v = v0;
+        history = [];
+        recordedMarkers.clear();
+
+        v0Slider.disabled = false;
+        aSlider.disabled = false;
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = "Pillanatállj";
+
+        liveT.textContent = "0.00";
+        liveS.textContent = "0.00";
+        liveV.textContent = v0.toFixed(2);
+
+        updateModeUI();
+        drawAll();
+    }
+
+    resetBtn.addEventListener("click", resetSimulation);
+
+    function loop(timestamp) {
+        if (!isRunning || isPaused) return;
+
+        const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+        lastTimestamp = timestamp;
+
+        t += dt;
+        s = v0 * t + 0.5 * a * t * t;
+        v = v0 + a * t;
+
+        MARKERS.forEach(m => {
+            if (m > 0 && s >= m && !recordedMarkers.has(m)) {
+                const exactT = computeExactTime(m);
+                recordMarkerData(m, exactT, v0 + a * exactT);
+            }
+        });
+
+        if (s >= MAX_DISTANCE) {
+            t = computeExactTime(MAX_DISTANCE);
+            s = MAX_DISTANCE;
+            v = v0 + a * t;
+            history.push({ t, s, v });
+
+            isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            v0Slider.disabled = false;
+            aSlider.disabled = false;
+        } else {
+            history.push({ t, s, v });
+        }
+
+        liveT.textContent = t.toFixed(2);
+        liveS.textContent = s.toFixed(2);
+        liveV.textContent = v.toFixed(2);
+
+        drawAll();
+
+        if (isRunning) {
+            animFrameId = requestAnimationFrame(loop);
+        }
+    }
+
+    function drawTrack() {
+        const w = trackCanvas.width;
+        const h = trackCanvas.height;
+        trackCtx.clearRect(0, 0, w, h);
+
+        const padX = 36;
+        const trackW = w - padX * 2;
+        const trackY = h - 24;
+
+        // Pályavonal
+        trackCtx.strokeStyle = "#334155";
+        trackCtx.lineWidth = 3;
+        trackCtx.beginPath();
+        trackCtx.moveTo(padX, trackY);
+        trackCtx.lineTo(w - padX, trackY);
+        trackCtx.stroke();
+
+        // Beosztások
+        trackCtx.font = "600 11px system-ui, sans-serif";
+        trackCtx.textAlign = "center";
+
+        MARKERS.forEach(m => {
+            const x = padX + (m / MAX_DISTANCE) * trackW;
+            const reached = recordedMarkers.has(m);
+
+            trackCtx.strokeStyle = reached ? "#10b981" : "#94a3b8";
+            trackCtx.lineWidth = 2;
+            trackCtx.beginPath();
+            trackCtx.moveTo(x, trackY - 14);
+            trackCtx.lineTo(x, trackY + 6);
+            trackCtx.stroke();
+
+            trackCtx.fillStyle = reached ? "#10b981" : "#cbd5e1";
+            trackCtx.beginPath();
+            trackCtx.arc(x, trackY - 16, 4, 0, Math.PI * 2);
+            trackCtx.fill();
+
+            trackCtx.fillStyle = reached ? "#059669" : "#475569";
+            trackCtx.fillText(`${m} m`, x, trackY + 18);
+        });
+
+        // Kiskocsi
+        const cartX = padX + (Math.min(s, MAX_DISTANCE) / MAX_DISTANCE) * trackW;
+        const cartW = 38;
+        const cartH = 17;
+        const wheelR = 5;
+        const cartBottom = trackY - wheelR;
+
+        trackCtx.fillStyle = "#2563eb";
+        trackCtx.beginPath();
+        trackCtx.roundRect(cartX - cartW / 2, cartBottom - cartH, cartW, cartH, 4);
+        trackCtx.fill();
+
+        trackCtx.fillStyle = "#93c5fd";
+        trackCtx.fillRect(cartX - cartW / 2 + 5, cartBottom - cartH + 3, cartW - 10, 6);
+
+        trackCtx.fillStyle = "#0f172a";
+        [cartX - cartW / 3, cartX + cartW / 3].forEach(wx => {
+            trackCtx.beginPath();
+            trackCtx.arc(wx, trackY - wheelR, wheelR, 0, Math.PI * 2);
+            trackCtx.fill();
+        });
+    }
+
+    function drawGraph() {
+        const w = mainGraphCanvas.width;
+        const h = mainGraphCanvas.height;
+        graphCtx.clearRect(0, 0, w, h);
+
+        // A teljes 50 méteres út megtételéhez szükséges idő kiszámítása előre,
+        // hogy a vízszintes (idő) tengely skálája végig fix maradjon!
+        let totalTime = 10;
+        if (v0 > 0 || a > 0) {
+            const exactTotalT = computeExactTime(MAX_DISTANCE);
+            totalTime = Math.max(5, Math.ceil(exactTotalT / 5) * 5);
+        }
+
+        const isSt = activeTab === "st";
+        const yKey = isSt ? "s" : "v";
+        const yLabel = isSt ? "Út s (m)" : "Sebesség v (m/s)";
+        const lineColor = isSt ? "#2563eb" : "#f59e0b";
+
+        // A függőleges tengely skálája is fixen a mozgás végsebességéhez igazodik
+        const exactTotalT = (v0 > 0 || a > 0) ? computeExactTime(MAX_DISTANCE) : 10;
+        const finalV = v0 + a * exactTotalT;
+        const maxY = isSt ? 50 : Math.max(10, Math.ceil(finalV / 5) * 5);
+
+        const padLeft = 44;
+        const padRight = 20;
+        const padTop = 22;
+        const padBottom = 30;
+
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const maxT = totalTime;
+
+        // Rács
+        graphCtx.strokeStyle = "#e2e8f0";
+        graphCtx.lineWidth = 1;
+        graphCtx.font = "11px system-ui, sans-serif";
+        graphCtx.fillStyle = "#64748b";
+
+        graphCtx.textAlign = "right";
+        graphCtx.textBaseline = "middle";
+        for (let i = 0; i <= 5; i++) {
+            const val = (maxY / 5) * i;
+            const y = padTop + plotH - (i / 5) * plotH;
+            graphCtx.beginPath();
+            graphCtx.moveTo(padLeft, y);
+            graphCtx.lineTo(padLeft + plotW, y);
+            graphCtx.stroke();
+            graphCtx.fillText(val.toFixed(0), padLeft - 6, y);
+        }
+
+        graphCtx.textAlign = "center";
+        graphCtx.textBaseline = "top";
+        for (let i = 0; i <= 5; i++) {
+            const val = (maxT / 5) * i;
+            const x = padLeft + (i / 5) * plotW;
+            graphCtx.beginPath();
+            graphCtx.moveTo(x, padTop);
+            graphCtx.lineTo(x, padTop + plotH);
+            graphCtx.stroke();
+            graphCtx.fillText(val.toFixed(1) + "s", x, padTop + plotH + 6);
+        }
+
+        // Tengelyek
+        graphCtx.strokeStyle = "#475569";
+        graphCtx.lineWidth = 1.5;
+        graphCtx.beginPath();
+        graphCtx.moveTo(padLeft, padTop);
+        graphCtx.lineTo(padLeft, padTop + plotH);
+        graphCtx.lineTo(padLeft + plotW, padTop + plotH);
+        graphCtx.stroke();
+
+        // Tengelynevek
+        graphCtx.fillStyle = "#0f172a";
+        graphCtx.font = "600 11px system-ui, sans-serif";
+        graphCtx.textAlign = "left";
+        graphCtx.fillText(yLabel, padLeft - 30, 6);
+        graphCtx.textAlign = "right";
+        graphCtx.fillText("Idő t (s)", padLeft + plotW, padTop + plotH + 17);
+
+        // Görbe
+        if (history.length > 0) {
+            graphCtx.strokeStyle = lineColor;
+            graphCtx.lineWidth = 3;
+            graphCtx.beginPath();
+
+            history.forEach((pt, idx) => {
+                const px = padLeft + (pt.t / maxT) * plotW;
+                const py = padTop + plotH - (Math.min(pt[yKey], maxY) / maxY) * plotH;
+                if (idx === 0) graphCtx.moveTo(px, py);
+                else graphCtx.lineTo(px, py);
+            });
+            graphCtx.stroke();
+
+            const last = history[history.length - 1];
+            const lx = padLeft + (last.t / maxT) * plotW;
+            const ly = padTop + plotH - (Math.min(last[yKey], maxY) / maxY) * plotH;
+
+            graphCtx.fillStyle = lineColor;
+            graphCtx.beginPath();
+            graphCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+            graphCtx.fill();
+        }
+    }
+
+    function drawAll() {
+        drawTrack();
+        drawGraph();
+    }
+
+    updateModeUI();
+    resizeCanvases();
 </script>
+
 </body>
 </html>
